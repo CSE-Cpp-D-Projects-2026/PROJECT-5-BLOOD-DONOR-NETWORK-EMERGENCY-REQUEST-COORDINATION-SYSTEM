@@ -6,7 +6,7 @@ string contact;
 string name,bloodgroup,location;
 int a=0,b=0,ab=0,o=0,an=0,bn=0,abn=0,on=0;
 string requester,reqGroup;
-int reqUnits;
+int reqUnits,reqId;
 class Donor{
     public:
     int id,age;
@@ -208,6 +208,11 @@ class SearchDonor{
 class Requester{
 
 };
+
+
+
+
+
 bool validRequester(string n){
     if(n.length()<2){
         return false;
@@ -229,7 +234,47 @@ bool validGroup(string g){
     return false;
 }
 bool validUnits(int u){
-    return u>=1 && u<=500;
+    if(u<=0){
+        cout<<"Reject Request";
+        return false;
+    }
+    else{
+        return true;
+    }
+    
+}
+void getRequestDetails(){
+    cout<<"Enter Requester id : ";
+    cin>>reqId;
+    cin.ignore();  
+    do{
+        cout<<"Enter Requester name : "<<endl;
+        getline(cin,requester);
+        if(!validRequester(requester)){
+            cout<<"Invalid name. Use letters and spaces only"<<endl;
+        }
+    }while(!validRequester(requester));
+
+    do{
+        cout<<"Enter Blood Group (A+,A-,B+,B-,AB+,AB-,O+,O-) : "<<endl;
+        getline(cin,reqGroup);
+        transform(reqGroup.begin(),reqGroup.end(),reqGroup.begin(),::toupper);
+        if(!validGroup(reqGroup)){
+            cout<<"Invalid blood group"<<endl;
+        }
+    }while(!validGroup(reqGroup));
+
+    
+        cout<<"Enter Units required (1-10) : "<<endl;
+        cin>>reqUnits;
+
+        //if(cin>>reqUnits && validUnits(reqUnits)){
+            
+        //}
+       // cin.clear();
+        //cin.ignore(numeric_limits<streamsize>::max(),'\n');
+        //cout<<"Invalid units. Enter a number between 1 and 10"<<endl;
+    
 }
 class BloodRequest{
     public:
@@ -247,7 +292,7 @@ class BloodRequest{
         cout<<"Bloodgroup : "<<bloodgroup<<endl;
         cout<<"Units : "<<units<<endl;
     }
-    static int getNextId(const string& filename = "requests.txt"){
+    /*static int getNextId(const string& filename = "requests.txt"){
         ifstream file(filename);
         int count=0;
         string line;
@@ -257,7 +302,7 @@ class BloodRequest{
             }
         }
         return count+1;
-    }
+    }*/
     void saveToFile(const string& filename = "requests.txt"){
         ofstream file(filename, ios::app);
         if(!file){
@@ -266,7 +311,7 @@ class BloodRequest{
         }
         file<<reqId<<"|"<<requester<<"|"<<bloodgroup<<"|"<<units<<"\n";
         file.close();
-        cout<<"Request saved successfully"<<endl;
+        cout<<"Requester registered successfully"<<endl;
     }
     static vector<BloodRequest> loadRequests(const string& filename = "requests.txt"){
         vector<BloodRequest> requests;
@@ -324,36 +369,39 @@ class BloodDonorSystem{
 
 
 };
-void getRequestDetails(){
-    cin.ignore();   // clear leftover newline from cin>>choice
-
-    do{
-        cout<<"Enter Requester name : "<<endl;
-        getline(cin,requester);
-        if(!validRequester(requester)){
-            cout<<"Invalid name. Use letters and spaces only"<<endl;
-        }
-    }while(!validRequester(requester));
-
-    do{
-        cout<<"Enter Blood Group (A+,A-,B+,B-,AB+,AB-,O+,O-) : "<<endl;
-        getline(cin,reqGroup);
-        transform(reqGroup.begin(),reqGroup.end(),reqGroup.begin(),::toupper);
-        if(!validGroup(reqGroup)){
-            cout<<"Invalid blood group"<<endl;
-        }
-    }while(!validGroup(reqGroup));
-
-    while(true){
-        cout<<"Enter Units required (1-500) : "<<endl;
-        if(cin>>reqUnits && validUnits(reqUnits)){
-            break;
-        }
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(),'\n');
-        cout<<"Invalid units. Enter a number between 1 and "<<endl;
+bool searchRequesterById(string filename,int id){
+    ifstream file(filename);
+    if(!file){
+        cout<<"This Requester file is not found";
     }
+    string line;
+    
+    while(getline(file,line)){
+        stringstream ss(line);
+        string rid,name,bg,unit;
+        getline(ss,rid,'|');
+        getline(ss,name,'|');
+        getline(ss,bg,'|');
+        getline(ss,unit,'|');
+        int idr=stoi(rid);
+        if(idr==id){
+            cout<<"Requester Id : "<<idr<<endl;
+            cout<<"Requester Name : "<<name<<endl;
+            cout<<"Requester Blood Group : "<<bg<<endl;
+            cout<<"Requester Unit : "<<unit<<endl;
+            
+            return true;
+        }
+        
+
+
+    }
+    cout<<"You entered wrong requester id";
+    cout<<"Please enter correctly";
+    return false;
+
 }
+
 int main(){
     int choice;
     
@@ -365,7 +413,7 @@ int main(){
     cout<<"\n1. Register Donor"<<endl;
     cout<<"\n2. Search Donor"<<endl;
     cout<<"\n3. Register requester"<<endl;
-    cout<<"\n3. Update Availability"<<endl;
+    cout<<"\n4. Request Search"<<endl;
     cout<<"\n4. Record Donation"<<endl;
     cout<<"\n5. Allocate Stock"<<endl;
     cout<<"\n6. Show Inventory"<<endl;
@@ -393,13 +441,26 @@ int main(){
             break;
         case 3:{
             getRequestDetails();
-            BloodRequest r(BloodRequest::getNextId(),requester,reqGroup,reqUnits);
-            r.saveToFile();
-            r.print();
+            if(validUnits(reqUnits)){
+                 BloodRequest r(reqId,requester,reqGroup,reqUnits);
+                 r.saveToFile();
+
+            }
+            else{
+                break;
+            }
+            
+            //r.print();
             break;
         }
         case 4:
-            cout<<"Donation Management"<<endl;
+          int reqid;
+            do{
+            
+            cout<<"Enter Requester Id to search : ";
+            cin>>reqid;
+            }while(!searchRequesterById("requests.txt",reqid));
+            
             break;
         case 5:
             cout<<"Inventory Management"<<endl;
